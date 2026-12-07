@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CIMA · Control Integral de Equipos en Alturas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1730">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#fff;--card:#fff;--ink:#000;--mut:#3d4654;--line:#cfd6e0;--navy:#0b1730;--blue:#1f6bff;--ok:#1e9e5a;--warn:#d99a00;--bad:#d23b3b;--mute:#8793a6;--info:#1f6bff;--head:#f5f7fa;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;background-color:var(--bg)}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;font-weight:600;letter-spacing:.2px}
+h1{font-size:28px}h2{font-size:20px}
+.app{display:flex;min-height:100vh}
+.side{width:230px;background:var(--navy);color:#cfd8e8;padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;flex:none}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px;color:#fff}
+.mark{width:34px;height:34px;border-radius:8px;background:var(--blue);display:grid;place-items:center;font:700 20px "Barlow Condensed";color:#fff}
+.brand b{font:700 22px "Barlow Condensed";letter-spacing:1px;display:block;line-height:1}
+.brand small{font-size:11px;color:#8ea0bf}
+.nav{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:8px;cursor:pointer;color:#cfd8e8;font-weight:500;min-height:44px}
+.nav:hover{background:#15264a}.nav.on{background:var(--blue);color:#fff}.nav.dis{opacity:.5}
+.nav:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.demo{margin-top:auto;font-size:12px;color:#8ea0bf;padding:10px;border:1px dashed #2a3d66;border-radius:8px}
+main{flex:1;min-width:0;padding:22px 26px 40px;max-width:1200px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.sub{color:var(--mut);margin:2px 0 0}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:8px;font:500 14px Barlow,sans-serif;cursor:pointer;min-height:40px}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}.btn:hover{filter:brightness(.96)}
+.btn.sm{padding:5px 9px;min-height:32px;font-size:13px}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.kpi b{font:600 38px/1 "Barlow Condensed";display:block}
+.kpi span{color:var(--mut);font-size:13px}
+.kpi{border-left:4px solid var(--c,var(--line))}
+.two{grid-template-columns:1.2fr 1fr;margin-top:12px}
+.strip{display:flex;height:16px;border-radius:5px;overflow:hidden;margin:12px 0 8px;background:var(--line)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);white-space:nowrap}
+.ok{--c:var(--ok)}.warn{--c:var(--warn)}.bad{--c:var(--bad)}.info{--c:var(--info)}.mute{--c:var(--mute)}.vio{--c:#7c3aed}
+.pdf{color:#000;background:#fff;font-size:12px}.pdf table{min-width:0;width:100%;font-size:11.5px}.pdf th,.pdf td{border:1px solid #8a94a6;padding:5px 7px}.pdf th{background:#e9edf3;color:#000}.pdf .ph img{height:90px;margin:4px 4px 0 0;border-radius:4px}.pdf .pt{background:#0b1730;color:#fff;padding:5px 8px;font-weight:600;margin-top:10px}
+@page{size:A4;margin:10mm}@media print{html,body{height:auto!important;background:#fff!important}:root{padding:0!important}body>*:not(.mo){display:none!important}.mo{position:static!important;inset:auto!important;background:none!important;padding:0!important;display:block!important;height:auto!important}.md{max-height:none!important;overflow:visible!important;width:100%!important;padding:0!important;border-radius:0!important}.noprint{display:none!important}.pdf{font-size:10.5px!important}.pdf .ph img{height:60px!important}.pdf tr,.pdf img{break-inside:avoid}.pdf .pt{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+ul.l{list-style:none;margin:8px 0 0;padding:0}
+ul.l li{padding:9px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;font-size:14px}
+ul.l li small{color:var(--mut);display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.bar input,.bar select,.f input,.f select,.f textarea{padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;min-height:40px;width:100%}
+.bar input{flex:1 1 220px;width:auto}.bar select{width:auto;flex:1 1 140px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--head);font-weight:600;color:var(--mut);font-size:13px;white-space:nowrap}
+th[data-a]{cursor:pointer}
+tr:last-child td{border-bottom:0}
+.id{font-weight:600;font-family:"Barlow Condensed";font-size:17px}
+.acts{display:flex;gap:5px;flex-wrap:wrap}
+.pg{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px;color:var(--mut);font-size:13px}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.dh{display:grid;grid-template-columns:150px 1fr 220px;border-bottom:2px solid var(--navy)}
+.dh>div{padding:12px;border-right:1px solid var(--line)}.dh>div:last-child{border:0}
+.logo{height:84px;border:1.5px dashed var(--line);border-radius:8px;display:grid;place-items:center;text-align:center;font-size:12px;color:var(--mut);cursor:pointer;overflow:hidden}
+.logo img{max-width:100%;max-height:100%}
+.dt{display:grid;place-items:center;text-align:center}
+.dt h2{font-size:22px;line-height:1.15}
+.ctl{font-size:13px}.ctl div{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px solid var(--line)}
+.sec{background:var(--navy);color:#fff;padding:8px 14px;font:600 15px "Barlow Condensed";letter-spacing:.6px}
+.data{display:grid;grid-template-columns:repeat(3,1fr)}
+.data div{padding:9px 14px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.data small{display:block;color:var(--mut);font-size:12px}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:14px 0 10px}
+.tabs button{border:0;background:none;padding:9px 14px;border-radius:8px;font:500 14px Barlow;color:var(--mut);cursor:pointer;white-space:nowrap;min-height:40px}
+.tabs button.on{background:var(--blue);color:#fff}
+.f{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px}
+.f label{font-size:13px;color:var(--mut);display:block}
+.f .w{grid-column:1/-1}
+#sig{width:100%;height:150px;background:#fff;border:1px solid var(--line);border-radius:8px;touch-action:none;display:block}
+.sg{height:34px;max-width:110px;background:#fff;border-radius:4px}.th{height:34px;width:34px;object-fit:cover;border-radius:4px;margin-right:4px;border:1px solid var(--line)}.gt{height:110px;width:110px;object-fit:cover;border-radius:8px;margin:0 8px 8px 0;cursor:pointer;border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:9}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:8;padding:12px}.md{background:#fff;color:#000;border-radius:12px;padding:18px;width:min(720px,100%);max-height:90vh;overflow:auto}.md textarea{border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
+@media (max-width:900px){
+.app{flex-direction:column}
+.side{width:100%;height:auto;position:static;flex-direction:row;overflow-x:auto;padding:10px;align-items:center}
+.brand{padding:0 10px 0 4px}.brand small,.demo{display:none}
+.nav{white-space:nowrap;padding:8px 12px}
+main{padding:16px 14px 40px}
+.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}
+.dh{grid-template-columns:1fr}.dh>div{border-right:0;border-bottom:1px solid var(--line)}
+.data{grid-template-columns:repeat(2,1fr)}.f{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:no-preference){.btn,.nav{transition:background .15s,filter .15s}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+<div class="brand"><div class="mark">C</div><div><b>CIMA</b><small>Control Integral de Equipos en Alturas</small></div></div>
+<div id="nav" style="display:contents"></div>
+<div class="demo">Los datos se guardan en este dispositivo, separados por empresa. Para pasarlos a otro dispositivo usa Configuración > Copias de seguridad.</div>
+</aside>
+<main id="m"></main>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fd=d=>d?d.split("-").reverse().join("/"):"—";
+const TODAY=new Date("2026-12-06");
+const ST={"Operativo":"ok","Pendiente de inspección":"warn","En mantenimiento":"info","Rechazado":"bad","Retirado de servicio":"mute"};
+const CTL={codigo:"FOR-SST-00 (ejemplo)",fecha:"2026-12-06",emite:"Área SST (ejemplo)",version:"01"};
+const raw=[
+["AL-001","Arnés de cuerpo completo","Fabricante A","Modelo X1","SN-10001","Mantenimiento","Operativo","2026-09-14"],
+["AL-002","Arnés de cuerpo completo","Fabricante B","Modelo X2","SN-10002","Mantenimiento","Pendiente de inspección","2026-04-02"],
+["AL-003","Eslinga de posicionamiento","Fabricante A","Modelo P1","SN-10003","Obras","Operativo","2026-10-21"],
+["AL-004","Eslinga con absorbedor","Fabricante C","Modelo S1","SN-10004","Obras","Rechazado","2026-11-03"],
+["AL-005","Mosquetón","Fabricante B","Modelo M1","SN-10005","Mantenimiento","Operativo","2026-10-30"],
+["AL-006","Casco con barbuquejo","Fabricante C","Modelo H1","SN-10006","Producción","Operativo","2026-08-19"],
+["AL-007","Línea de vida horizontal","Fabricante A","Modelo L1","SN-10007","Obras","En mantenimiento","2026-11-12"],
+["AL-008","Descendedor","Fabricante B","Modelo D1","SN-10008","Brigada","Operativo","2026-09-30"],
+["AL-009","Cuerda dinámica","Fabricante B","Modelo C1","SN-10009","Brigada","Pendiente de inspección","2026-03-15"],
+["AL-010","Eslinga de posicionamiento","Fabricante A","Modelo P2","SN-10010","Producción","Retirado de servicio","2025-12-01"],
+["AL-011","Mosquetón","Fabricante C","Modelo M2","SN-10011","Producción","Operativo","2026-11-18"],
+["AL-012","Arnés de cuerpo completo","Fabricante C","Modelo X3","SN-10012","Brigada","Operativo","2026-10-08"]];
+const E=raw.map((r,i)=>({id:r[0],tipo:r[1],fab:r[2],ref:r[3],serie:r[4],area:r[5],estado:r[6],ult:r[7],prov:"Proveedor ejemplo",compra:"2024-03-15",cert:"Certificación ejemplo",lote:"L-"+(100+i),anio:2024,vida:"10 años",uso:"2024-04-01",acts:[
+{t:"Inspección",f:r[7],d:"Inspección periódica de costuras, herrajes y etiquetas.",p:"Persona ejemplo 1",sig:null,ev:0}]}));
+E[0].acts.unshift({t:"Mantenimiento",f:"2026-06-02",d:"Limpieza y secado del equipo.",p:"Persona ejemplo 2",sig:null,ev:1});
+const PEOPLE=["Persona ejemplo 1","Persona ejemplo 2","Persona ejemplo 3"];
+const S={v:"dash",q:"",fe:"",ft:"",fa:"",col:"id",dir:1,pg:0,sel:"AL-001",tab:"datos",logo:null,nt:"Inspección"};
+const cnt=e=>E.filter(x=>es(x)===e).length;
+const allActs=()=>E.flatMap(e=>e.acts.map(a=>({...a,id:e.id}))).sort((a,b)=>b.f.localeCompare(a.f));
+const pill=e=>`<span class="pill ${ST[e]}">${esc(e)}</span>`;
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function nav(){if(!CUR){$("#nav").innerHTML="";return}const it=[["dash","Panel"],["inv","Inventario"],["hoja","Hoja de vida"],["dir","Directorio"]];
+$("#nav").innerHTML=`<button class="nav" data-a="emps" style="border:1px dashed #2a3d66">${esc(CUR.nombre)} · cambiar</button>`+it.map(([k,l])=>`<button class="nav ${S.v===k?"on":""}" data-a="go" data-v="${k}">${l}</button>`).join("")+
+`<button class="nav ${S.v==="cfg"?"on":""}" data-a="go" data-v="cfg">Configuración</button>`}
+function dash(){
+const tot=E.length,ni=E.reduce((s,e)=>s+e.acts.filter(a=>a.t==="Inspección").length,0),nm=E.reduce((s,e)=>s+e.acts.filter(a=>a.t==="Mantenimiento").length,0);
+const k=[["Equipos registrados",tot,"var(--blue)"],["Operativos",cnt("Operativo"),"var(--ok)"],["Pendientes de inspección",cnt("Pendiente de inspección"),"var(--warn)"],["En mantenimiento",cnt("En mantenimiento"),"var(--info)"],["Rechazados",cnt("Rechazado"),"var(--bad)"],["Retirados de servicio",cnt("Retirado de servicio"),"var(--mute)"],["Inspecciones realizadas",ni,"var(--line)"],["Mantenimientos realizados",nm,"var(--line)"]];
+const al=E.map(e=>{const d=Math.floor((TODAY-new Date(e.ult))/864e5);
+if(e.estado==="Rechazado")return[e,"Rechazado en la última inspección","bad"];
+if(e.estado==="Pendiente de inspección")return[e,"Inspección pendiente, última hace "+d+" días","warn"];
+if(venc(e))return[e,e.ult?"Inspección "+e.per.toLowerCase()+" vencida desde "+fdd(nx(e)):"Sin inspecciones registradas","warn"];if(e.estado!=="Retirado de servicio"&&cvenc(e))return[e,e.ua==="No realizada"||!e.uc?"Inspección anual no realizada"+(uvc(e)?" · programada "+fdd(uvc(e)):""):"Inspección anual vencida desde "+fdd(uvc(e)),"warn"];if(e.estado!=="Retirado de servicio"&&nx(e)-TODAY<30*864e5)return[e,"Próxima inspección el "+fdd(nx(e)),"warn"];return null}).filter(Boolean);
+const strip=Object.keys(ST).map(s=>`<div title="${s}" style="width:${cnt(s)/(tot||1)*100}%;background:var(--${ST[s]})"></div>`).join("");
+const leg=Object.keys(ST).map(s=>`<span><i class="dot" style="--c:var(--${ST[s]})"></i>${s} (${cnt(s)})</span>`).join("")+`<span><i class="dot" style="--c:#7c3aed"></i>Inspección anual vencida o pendiente (${E.filter(cvenc).length})</span>`;
+return `<div class="top"><div><h1>Panel principal</h1><p class="sub">Resumen calculado con los equipos registrados.</p></div>
+<div class="acts"><button class="btn p" data-a="soon" data-l="Registrar equipo">Registrar equipo</button><button class="btn" data-a="nuevo" data-t="Inspección">Realizar inspección</button><button class="btn" data-a="nuevo" data-t="Mantenimiento">Registrar mantenimiento</button></div></div>
+<div class="bar"><input id="gq" placeholder="Buscar equipo por código, serial, tipo, fabricante…" aria-label="Buscar"><button class="btn" data-a="gsearch">Buscar</button></div>
+<div class="grid kpis">${k.map(x=>`<div class="card kpi" style="--c:${x[2]}"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("")}</div>
+<div class="card" style="margin-top:12px"><h2>Estado de la flota</h2><div class="strip">${strip}</div><div class="leg">${leg}</div></div>
+<div class="grid two"><div class="card"><h2>Alertas y novedades (${al.length})</h2><ul class="l">${al.map(([e,t,c])=>`<li><div><b>${e.id}</b> · ${esc(e.tipo)}<small>${t}</small>${cp(e)}</div><button class="btn sm" data-a="open" data-id="${e.id}">Ver</button></li>`).join("")||"<li>Sin alertas.</li>"}</ul></div>
+<div class="card"><h2>Actividad reciente</h2><ul class="l">${allActs().slice(0,6).map(a=>`<li><div><b>${a.t}</b> · ${a.id}<small>${esc(a.p)}</small></div><span style="color:var(--mut)">${fd(a.f)}</span></li>`).join("")}</ul></div></div>`}
+function inv(){
+const opt=(k)=>[...new Set(E.map(e=>e[k]))].sort().map(v=>`<option>${esc(v)}</option>`).join("");
+return `<div class="top"><div><h1>Inventario general</h1><p class="sub">Todos los equipos de trabajo en alturas.</p></div>
+<div class="acts"><button class="btn" data-a="soon" data-l="Importar y exportar">Importar</button><button class="btn" data-a="exp">Exportar</button><button class="btn p" data-a="soon" data-l="Registrar equipo">Registrar equipo</button></div></div>
+<div class="bar"><input data-f="q" value="${esc(S.q)}" placeholder="Código, serial, tipo, fabricante, referencia o área" aria-label="Buscar">
+<select data-f="ft"><option value="">Todos los tipos</option>${opt("tipo")}</select>
+<select data-f="fe"><option value="">Todos los estados</option>${Object.keys(ST).map(s=>`<option>${s}</option>`).join("")}</select>
+<select data-f="fa"><option value="">Todas las áreas</option>${opt("area")}</select></div><div id="tbl"></div>`}
+function tbl(){
+const q=S.q.toLowerCase();
+let r=E.filter(e=>(!q||[e.id,e.serie,e.tipo,e.fab,e.ref,e.area].join(" ").toLowerCase().includes(q))&&(!S.ft||e.tipo===S.ft)&&(!S.fe||es(e)===S.fe)&&(!S.fa||e.area===S.fa));
+r.sort((a,b)=>String(a[S.col]).localeCompare(String(b[S.col]))*S.dir);
+const P=8,n=Math.max(1,Math.ceil(r.length/P));S.pg=Math.min(S.pg,n-1);
+const H=[["id","Código"],["tipo","Tipo"],["fab","Fabricante"],["ref","Referencia"],["serie","Serie"],["area","Área"],["estado","Estado"],["ult","Última inspección"]];
+$("#tbl").innerHTML=`<div class="tw"><table><thead><tr>${H.map(([k,l])=>`<th data-a="sort" data-c="${k}">${l}${S.col===k?(S.dir>0?" ▲":" ▼"):""}</th>`).join("")}<th>Próxima inspección</th><th>Acciones</th></tr></thead><tbody>
+${r.slice(S.pg*P,S.pg*P+P).map(e=>`<tr><td class="id">${e.id}${e.foto?"":`<small style="display:block;color:var(--warn);font:500 11px Barlow">Falta foto</small>`}</td><td>${esc(e.tipo)}</td><td>${esc(e.fab)}</td><td>${esc(e.ref)}</td><td>${esc(e.serie)}</td><td>${esc(e.area)}</td><td>${pill(es(e))} ${cp(e)}</td><td>${fd(e.ult)}</td><td>${nxp(e)}<small style="display:block;color:${cvenc(e)?"#7c3aed":"var(--mut)"}">Inspección anual: ${e.estado==="Retirado de servicio"?"—":uvc(e)?fdd(uvc(e)):"pendiente"}</small></td>
+<td><div class="acts"><button class="btn sm p" data-a="open" data-id="${e.id}">Hoja de vida</button><button class="btn sm" data-a="edit" data-id="${e.id}">Editar</button><button class="btn sm" data-a="pdf" data-id="${e.id}">PDF</button><button class="btn sm" data-a="nuevo" data-id="${e.id}" data-t="Inspección">Inspeccionar</button><button class="btn sm" data-a="nuevo" data-id="${e.id}" data-t="Mantenimiento">Mantenimiento</button></div></td></tr>`).join("")||`<tr><td colspan="10">Ningún equipo coincide con los filtros.</td></tr>`}</tbody></table></div>
+<div class="pg"><span>${r.length} equipos</span><button class="btn sm" data-a="pg" data-d="-1">Anterior</button><span>${S.pg+1} de ${n}</span><button class="btn sm" data-a="pg" data-d="1">Siguiente</button></div>`}
+function hoja(){
+const e=E.find(x=>x.id===S.sel)||E[0];
+const F=[["Tipo de equipo",e.tipo],["Fabricante",e.fab],["Proveedor",e.prov],["Fecha de compra",fd(e.compra)],["Referencia",e.ref],["Certificaciones",e.cert],["Serie",e.serie],["Lote",e.lote],["Año de fabricación",e.anio],["Vida útil",e.vida],["Fecha de puesta en uso",fd(e.uso)],["Área responsable",e.area],["Estado",pill(es(e))+" "+cp(e)],["Identificación interna",`<b>${e.id}</b>`]];
+const tabs=[["datos","Datos generales"],["insp","Inspecciones"],["mant","Mantenimientos"],["fotos","Fotos y documentos"],["hist","Historial"],["pdf","Documentos PDF"]];
+const acts=e.acts.slice().sort((a,b)=>b.f.localeCompare(a.f));
+const rows=a=>`<tr><td>${a.c?"Inspección anual certificada":a.t}${a.cb?`<small style="display:block;color:var(--mut)">Certificó: ${esc(a.cb)}</small>`:""}</td><td>${fd(a.f)}</td><td>${esc(a.d)}</td><td>${esc(a.p)}</td><td>${a.sig?`<img class="sg" src="${a.sig}" alt="Firma">`:"—"}</td><td>${(a.ph||[]).slice(0,2).map(s=>`<img class="th" src="${s}" alt="Evidencia">`).join("")}${a.ev&&!(a.ph||[]).length?a.ev+" archivo(s)":""}${(a.ph||[]).length>2?` +${a.ph.length-2}`:""}${a.ev?"":"—"}</td><td><button class="btn sm" data-a="view" data-k="${a.k}">Ver</button></td></tr>`;
+const tb=l=>`<div class="tw" style="border:0;border-radius:0"><table style="min-width:640px"><thead><tr><th>Tipo</th><th>Fecha</th><th>Descripción</th><th>Realizado por</th><th>Firma</th><th>Evidencias</th><th>Detalle</th></tr></thead><tbody>${l.map(rows).join("")||"<tr><td colspan='7'>Sin registros.</td></tr>"}</tbody></table></div>`;
+let body="";
+if(S.tab==="datos")body=`<div class="data">${F.map(([l,v])=>`<div><small>${l}</small>${v}</div>`).join("")}</div>`;
+else if(S.tab==="insp")body=tb(acts.filter(a=>a.t==="Inspección"));
+else if(S.tab==="mant")body=tb(acts.filter(a=>a.t==="Mantenimiento"));
+else if(S.tab==="hist")body=`<ul class="l" style="padding:0 14px 8px">${(e.anh||[]).map(h=>`<li><div>Inspección anual: ${h.ua}${h.uc?" el "+fd(h.uc):""}${h.up?" · próxima "+fd(h.up):""}<small>${esc(h.obs||"")} ${h.u}</small></div><span>${fd(h.f)}</span></li>`).join("")}${(e.log||[]).map(l=>`<li><div>Datos modificados: ${l.c.map(k=>(FL.find(x=>x[0]===k)||[k,k])[1]).join(", ")||"sin cambios"}<small>${l.u}</small></div><span>${fd(l.f)}</span></li>`).join("")}${acts.map(a=>`<li><div>${a.t} registrada<small>${esc(a.p)}</small></div><span>${fd(a.f)}</span></li>`).join("")}</ul>`;
+else body=`<p style="padding:14px;color:var(--mut)">${S.tab==="fotos"?gal(acts):pdfTab(e,acts)}</p>`;
+return `<div class="top"><div><h1>${e.id} · ${esc(e.tipo)}</h1><p class="sub">Cambiar de equipo: <select data-s="1" style="padding:6px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#000;max-width:100%">${E.map(x=>`<option value="${x.id}" ${x.id===e.id?"selected":""}>${x.id} · ${esc(x.tipo)} · ${esc(x.serie||"")}</option>`).join("")}</select></p></div><div class="acts"><button class="btn" data-a="ctl">Control documental</button><button class="btn" data-a="soon" data-l="Editar datos">Editar datos</button><button class="btn p" data-a="soon" data-l="Generar PDF">Generar PDF</button></div></div>
+<div class="doc"><div class="dh"><div><label class="logo" for="lg">${S.logo?`<img src="${S.logo}" alt="Logo">`:"Logo de la empresa<br>Toca para cargar"}</label><input id="lg" type="file" accept="image/*" hidden></div>
+<div class="dt"><h2>HOJA DE VIDA Y SEGUIMIENTO DEL EQUIPO</h2></div>
+<div class="ctl"><div><span>Código</span><b>${CTL.codigo||"—"}</b></div><div><span>Fecha</span><b>${fd(CTL.fecha)}</b></div><div><span>Emite</span><b>${CTL.emite||"—"}</b></div><div><span>Versión</span><b>${CTL.version}</b></div></div></div>
+<div class="sec">DATOS GENERALES DEL EQUIPO</div><div style="display:flex;flex-wrap:wrap"><div style="flex:0 0 190px;padding:12px;border-right:1px solid var(--line);text-align:center;margin:auto 0">${e.foto?`<img src="${e.foto}" style="max-width:100%;max-height:150px;border-radius:8px" alt="Foto del equipo">`:`<div class="logo" data-a="edit" data-id="${e.id}">Sin foto del equipo<br>Toca para agregarla</div>`}</div><div class="data" style="flex:1 1 480px">${F.map(([l,v])=>`<div><small>${l}</small>${v}</div>`).join("")}</div></div>
+<div class="sec">PROGRAMA DE INSPECCIÓN</div><div class="data"><div><small>Inspección periódica</small>${e.per} (cualquier persona)</div><div><small>Última inspección</small>${fd(e.ult)}</div><div><small>Próxima inspección periódica</small>${nxp(e)}</div><div><small>Inspección anual (fabricante)</small>${(e.ua==="No realizada"||!e.uc)?`<span class="pill vio">No realizada</span>`:`Realizada el ${fd(e.uc)} `+(cvenc(e)?cp(e):`<span class="pill ok">Vigente</span>`)}</div><div><small>Próxima inspección anual</small>${uvc(e)?fdd(uvc(e)):"—"}<br><button class="btn sm" data-a="anual" data-id="${e.id}" style="margin-top:4px">Registrar inspección anual</button></div></div><div class="sec">DESCRIPCIÓN DE MANTENIMIENTOS E INSPECCIONES</div>${tb(acts)}</div>
+<div class="tabs">${tabs.map(([k,l])=>`<button class="${S.tab===k?"on":""}" data-a="tab" data-k="${k}">${l}</button>`).join("")}</div>
+${S.tab!=="datos"?`<div class="doc">${body}</div>`:""}
+<div class="doc" style="margin-top:14px" id="nf"><div class="sec">REGISTRAR ACTIVIDAD</div><div class="f">
+<div><label>Tipo de actividad</label><select id="ft2"><option ${S.nt==="Inspección"?"selected":""}>Inspección</option><option ${S.nt==="Mantenimiento"?"selected":""}>Mantenimiento</option></select></div>
+<div><label>Fecha de realización</label><input id="ff" type="date" value="2026-12-06"></div>
+<div class="w" id="cl0" style="display:none"><label>Clase de inspección</label><select id="fcl"><option value="">Periódica (trimestral o cuatrimestral): la puede hacer cualquier persona</option><option value="1">Anual certificada por el fabricante</option></select><span id="cb0" style="display:none"><label style="margin-top:6px">Certificada por (fabricante o centro autorizado) *</label><input id="fcb"><label style="margin-top:6px">N.º de certificado (opcional)</label><input id="fcn"></span></div><div class="w"><label>Descripción de la actividad</label><textarea id="fdsc" rows="2"></textarea></div>
+<div><label>Realizado por</label><select id="fp">${P.filter(p=>p.on&&p.sig).map(p=>`<option value="${p.id}">${esc(p.n)} · ${esc(p.cargo)}</option>`).join("")}<option value="">Otra persona (registrar nueva)</option></select><input id="fpn" placeholder="Nombre completo" style="display:none;margin-top:6px"><label id="fpl" style="display:none;margin-top:6px"><input type="checkbox" id="fpg" style="width:auto;min-height:0"> Autoriza guardar su firma en el directorio</label></div>
+<div><label>Fotografías y evidencias</label><input id="fe2" type="file" accept="image/*" multiple></div>
+<div class="w"><label>Estado del equipo después de la actividad</label><select id="frs"><option value="">No cambiar el estado</option>${Object.keys(ST).map(s=>`<option>${s}</option>`).join("")}</select></div><div class="w" id="sg0"><label>Firma de esta actividad (dedo, mouse o lápiz digital)</label><canvas id="sig" width="700" height="150"></canvas></div>
+<div class="w acts"><button class="btn p" data-a="save">Guardar actividad</button><button class="btn" data-a="clr">Borrar firma</button></div></div></div>`}
+function render(){nav();$("#m").innerHTML=!CUR?empV():S.v==="dash"?dash():S.v==="inv"?inv():S.v==="dir"?dir():S.v==="cfg"?cfgV():E.length?hoja():vacio();if(CUR&&S.v==="inv")tbl();if(S.v==="hoja"&&CUR&&E.length){initSig();$("#fp").dispatchEvent(new Event("change",{bubbles:true}));$("#ft2").dispatchEvent(new Event("change",{bubbles:true}))}scrollTo(0,0)}
+function initSig(){const c=$("#sig");if(!c)return;const x=c.getContext("2d");x.lineWidth=2.4;x.lineCap="round";x.strokeStyle="#0b1730";let d=false;
+const p=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+c.onpointerdown=e=>{d=true;c.setPointerCapture(e.pointerId);const[a,b]=p(e);x.beginPath();x.moveTo(a,b)};
+c.onpointermove=e=>{if(!d)return;const[a,b]=p(e);x.lineTo(a,b);x.stroke();c.dataset.on=1};
+c.onpointerup=()=>d=false}
+document.addEventListener("click",ev=>{const t=ev.target.closest("[data-a]");if(!t)return;const a=t.dataset.a,D=t.dataset;
+if(a==="nuevo"&&!D.id)pick(D.t);else if(a==="view")view(D.k);else if(a==="pkok"){S.sel=$("#pks").value;S.nt=D.t;closeM();S.v="hoja";render();$("#nf").scrollIntoView()}else if(a==="save")saveAct();else if(a==="fclose")closeM();else if(a==="fsave")fsave();else if(a==="fret")fret();else if(a==="iprev")iprev();else if(a==="iok")iok();else if(a==="edit")form(D.id);else if(a==="ctl")ctlM();else if(a==="cts")cts();else if(a==="pnew")pform();else if(a==="pedit")pform(D.id);else if(a==="psave")psave();else if(a==="puso")puso(D.id);else if(a==="pdf")pdfDoc(D.id,D.k);else if(a==="emp")openEmp(D.id);else if(a==="empnew")empNew();else if(a==="emps")leave();else if(a==="anual")anualM(D.id);else if(a==="asave")asave();else if(a==="bk")bkCreate();else if(a==="bks")bkShare();else if(a==="bkprev")bkprev();else if(a==="bkgo")bkgo();else if(a==="exp")expM();else if(a==="xe")xExp("x");else if(a==="xc")xExp("c");else if(a==="xh")xExp("h");else if(a==="pdfdl")pdfGo(D.id,D.k,0);else if(a==="pdfsh")pdfGo(D.id,D.k,1);else if(a==="prt")window.print();else if(a==="pclr"){const c=$("#psig");c.getContext("2d").clearRect(0,0,c.width,c.height);delete c.dataset.on}else if(a==="go"){S.v=D.v;render()}
+else if(a==="soon"){D.l==="Registrar equipo"?form():D.l==="Importar y exportar"?imp():D.l==="Generar PDF"?pdfDoc(S.sel):D.l==="Editar datos"?form(S.sel):toast((D.l||"Función")+": se construye en la etapa correspondiente")}
+else if(a==="open"){S.sel=D.id;S.tab="datos";S.v="hoja";render()}
+else if(a==="nuevo"){if(D.id)S.sel=D.id;S.nt=D.t;S.v="hoja";render();$("#nf").scrollIntoView()}
+else if(a==="gsearch"){S.q=$("#gq").value;S.v="inv";render()}
+else if(a==="sort"){S.dir=S.col===D.c?-S.dir:1;S.col=D.c;tbl()}
+else if(a==="pg"){S.pg=Math.max(0,S.pg+ +D.d);tbl()}
+else if(a==="tab"){S.tab=D.k;render()}
+else if(a==="clr"){const c=$("#sig");c.getContext("2d").clearRect(0,0,c.width,c.height);delete c.dataset.on}
+else if(a==="save"){const e=E.find(x=>x.id===S.sel),d=$("#fdsc").value.trim(),p=$("#fp").value||"Persona nueva";
+if(!d||!$("#ff").value){toast("Completa la fecha y la descripción");return}
+const c=$("#sig");e.acts.push({t:$("#ft2").value,f:$("#ff").value,d,p,sig:c.dataset.on?c.toDataURL():null,ev:$("#fe2").files.length});
+if($("#ft2").value==="Inspección")e.ult=$("#ff").value;S.nt=$("#ft2").value;render();toast("Actividad guardada en el historial")}});
+document.addEventListener("input",ev=>{const f=ev.target.dataset.f;if(f){S[f]=ev.target.value;S.pg=0;tbl()}});
+document.addEventListener("change",ev=>{if(ev.target.id==="lg"){const r=new FileReader();r.onload=()=>{S.logo=r.result;sv();render()};r.readAsDataURL(ev.target.files[0])}});
+document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="gq")document.querySelector('[data-a="gsearch"]').click()});
+const FL=[["tipo","Tipo de equipo * (elige o escribe uno nuevo)"],["fab","Fabricante"],["prov","Proveedor"],["compra","Fecha de compra","date"],["ref","Referencia"],["cert","Certificaciones"],["serie","Serie"],["lote","Lote"],["anio","Año de fabricación","number"],["vida","Vida útil"],["uso","Fecha de puesta en uso","date"],["area","Área responsable"],["estado","Estado","sel"],["per","Periodicidad de la inspección periódica","selP"],["ult","Última inspección periódica","date"],["uc","Última inspección anual (hecha por el fabricante)","date"],["id","Número de identificación interno *"]];
+const COLS=["id","tipo","fab","prov","compra","ref","cert","serie","lote","anio","vida","uso","area","estado","per","ult","uc"];
+const USR="Usuario (ejemplo)",HOY="2026-12-06";
+function openM(h){closeM();const d=document.createElement("div");d.className="mo";d.id="mo";d.innerHTML=`<div class="md">${h}</div>`;document.body.appendChild(d)}
+function closeM(){const m=$("#mo");if(m)m.remove()}
+function form(id){const e=id?E.find(x=>x.id===id):{estado:"Operativo"};S.ed=id||null;S.nf="";const L=["tipo","fab","area"];
+openM(`<h2>${id?"Editar equipo "+id:"Registrar equipo"}</h2><div class="f" style="padding:12px 0">${FL.map(([k,l,t])=>`<div><label>${l}</label>${t==="sel"||t==="selP"?`<select data-k="${k}">${Object.keys(t==="sel"?ST:PM).map(s=>`<option ${(e[k]||(k==="per"?"Trimestral":""))===s?"selected":""}>${s}</option>`).join("")}</select>`:`<input data-k="${k}" type="${t||"text"}" value="${esc(e[k]??"")}" ${k==="id"&&id?"readonly":""} ${L.includes(k)?`list="dl-${k}"`:""}>`}</div>`).join("")}<div class="w"><label>Foto del equipo (recomendada)</label>${e.foto?`<img id="efp" src="${e.foto}" style="height:90px;border-radius:8px;display:block;margin-bottom:6px" alt="Foto del equipo">`:`<img id="efp" style="display:none;height:90px;border-radius:8px;margin-bottom:6px" alt="">`}<input id="efoto" type="file" accept="image/*"></div></div>${L.map(k=>`<datalist id="dl-${k}">${[...new Set([...(k==="tipo"?TIPOS:[]),...E.map(x=>x[k])])].map(v=>`<option value="${esc(v)}">`).join("")}</datalist>`).join("")}<p id="er" style="color:var(--bad);margin:0 0 8px"></p><div class="acts"><button class="btn p" data-a="fsave">Guardar</button><button class="btn" data-a="fclose">Cancelar</button>${id&&e.estado!=="Retirado de servicio"?`<button class="btn" style="color:var(--bad)" data-a="fret">Retirar de servicio</button>`:""}</div>`)}
+function fsave(){const v={};document.querySelectorAll("#mo [data-k]").forEach(i=>v[i.dataset.k]=i.value.trim());const er=m=>$("#er").textContent=m;
+if(!v.id||!v.tipo)return er("El número interno y el tipo de equipo son obligatorios.");
+if(!S.ed&&E.some(x=>x.id.toLowerCase()===v.id.toLowerCase()))return er("Ya existe un equipo con ese número interno.");
+if(S.ed){const e=E.find(x=>x.id===S.ed);const ch=Object.keys(v).filter(k=>String(e[k]??"")!==v[k]);Object.assign(e,v);if(ch.includes("uc")&&v.uc){e.ua="Realizada";e.up=iso(addM(v.uc,12))}if(S.nf){e.foto=S.nf;ch.push("foto")}(e.log=e.log||[]).push({f:HOY,u:USR,c:ch})}
+else E.push({...v,foto:S.nf||"",ua:v.uc?"Realizada":"No realizada",up:v.uc?iso(addM(v.uc,12)):"",acts:[],log:[]});
+closeM();render();toast(E.find(x=>x.id===v.id).foto?"Equipo guardado":"Equipo guardado · falta la foto del equipo")}
+function fret(){const b=$("#mo [data-a=fret]");if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Confirmar retiro (la hoja de vida no se borra)";return}
+const e=E.find(x=>x.id===S.ed);e.estado="Retirado de servicio";(e.log=e.log||[]).push({f:HOY,u:USR,c:["estado"]});closeM();render();toast("Equipo retirado; su historial se conserva")}
+function imp(){S.imp=null;openM(`<h2>Importación masiva</h2><p class="sub">Pega filas desde Excel o CSV, o carga la plantilla de Excel (.xlsx) o un .csv. La primera fila son los encabezados.</p><textarea id="itx" rows="5" style="width:100%"></textarea><input id="ifl" type="file" accept=".xlsx,.xls,.csv,.txt" style="margin:8px 0"><div id="ipv"></div><div class="acts"><button class="btn" data-a="iprev">Ver vista previa</button><button class="btn p" id="iok" data-a="iok" disabled>Confirmar e importar</button><button class="btn" data-a="fclose">Cancelar</button></div>`)}
+function iprev(){const t=$("#itx").value.trim().split(/\r?\n/).filter(l=>l.replace(/[\t;,\s]/g,""));if(t.length<2){$("#ipv").innerHTML="<p>Faltan datos: pega la fila de encabezados y al menos un equipo.</p>";return}
+const s=t[0].includes("\t")?"\t":t[0].includes(";")?";":",";const H=t[0].split(s).map(x=>x.trim().toLowerCase());const seen=new Set(E.map(e=>e.id.toLowerCase()));
+S.imp=t.slice(1).map((l,i)=>{const c=l.split(s),o={};H.forEach((h,j)=>{const k=NK(h);if(k)o[k]=dn((c[j]||"").trim())});let er="";
+if(!o.id||!o.tipo)er="Falta código o tipo";else if(seen.has(o.id.toLowerCase()))er="Código duplicado: no se importa";else seen.add(o.id.toLowerCase());return{o,er,n:i+2}}).filter(x=>!/^ejemplo/i.test(x.o.id||""));
+const ok=S.imp.filter(x=>!x.er).length;
+$("#ipv").innerHTML=`<p><b>${ok}</b> válidos y <b>${S.imp.length-ok}</b> con error. Los equipos existentes nunca se sobrescriben.</p><div class="tw" style="max-height:200px;overflow:auto"><table style="min-width:420px"><tbody>${S.imp.map(x=>`<tr><td>Fila ${x.n}</td><td>${esc(x.o.id||"—")}</td><td>${esc(x.o.tipo||"—")}</td><td>${x.er?`<span class="pill bad">${x.er}</span>`:`<span class="pill ok">Nuevo</span>`}</td></tr>`).join("")}</tbody></table></div>`;$("#iok").disabled=!ok}
+function iok(){const g=S.imp.filter(x=>!x.er);g.forEach(x=>E.push({...x.o,estado:ST[x.o.estado]?x.o.estado:"Operativo",per:per0(x.o.per),ult:x.o.ult||"",uc:x.o.uc||"",ua:x.o.uc?"Realizada":"No realizada",up:x.o.uc?iso(addM(x.o.uc,12)):"",acts:[],log:[]}));closeM();render();toast(g.length+" equipos importados")}
+document.addEventListener("change",ev=>{if(ev.target.id==="ifl"){const f=ev.target.files[0],x=/\.xlsx?$/i.test(f.name),r=new FileReader();
+r.onload=()=>{if(x){try{const wb=XLSX.read(r.result,{type:"array",cellDates:true});$("#itx").value=XLSX.utils.sheet_to_csv(wb.Sheets["Equipos"]||wb.Sheets[wb.SheetNames[0]],{FS:"\t",dateNF:"yyyy-mm-dd",blankrows:false})}catch(e){toast("No se pudo leer el Excel");return}}else $("#itx").value=r.result;iprev()};
+x?r.readAsArrayBuffer(f):r.readAsText(f)}});
+const TIPOS=["Arnés de cuerpo completo","Eslinga de posicionamiento","Eslinga con absorbedor","Mosquetón","Casco con barbuquejo","Línea de vida horizontal","Línea de vida vertical","Descendedor","Freno","Cuerda dinámica","Cuerda estática","Polea","Anclaje","Ascendedor","Camilla de rescate"];
+const LBL={"numero de identificacion interno":"id","tipo de equipo":"tipo","fabricante":"fab","proveedor":"prov","fecha de compra":"compra","referencia":"ref","certificaciones":"cert","serie":"serie","lote":"lote","ano de fabricacion":"anio","vida util":"vida","fecha de puesta en uso":"uso","area responsable":"area","estado":"estado","periodicidad de inspeccion":"per","ultima inspeccion periodica":"ult","ultima inspeccion anual certificada":"uc"};
+const NK=h=>{h=h.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f*]/g,"").trim();return COLS.includes(h)?h:LBL[h]||""};
+const dn=v=>{const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`:v};
+function ctlM(){openM(`<h2>Control documental</h2><p class="sub">Estos datos salen en el encabezado de todas las hojas de vida y de los PDF.</p><div class="f" style="padding:12px 0">${[["codigo","Código"],["fecha","Fecha","date"],["emite","Emite"],["version","Versión"]].map(([k,l,t])=>`<div><label>${l}</label><input data-c="${k}" type="${t||"text"}" value="${esc(CTL[k])}"></div>`).join("")}</div><div class="acts"><button class="btn p" data-a="cts">Guardar</button><button class="btn" data-a="fclose">Cancelar</button></div>`)}
+function cts(){document.querySelectorAll("#mo [data-c]").forEach(i=>CTL[i.dataset.c]=i.value.trim());closeM();render();toast("Control documental actualizado")}
+document.addEventListener("change",ev=>{if(ev.target.dataset.s){S.sel=ev.target.value;S.tab="datos";render()}});
+let KC=0;E.forEach(e=>e.acts.forEach(a=>a.k=++KC));
+const gal=acts=>{const l=acts.filter(a=>(a.ph||[]).length);return l.length?l.map(a=>a.ph.map(s=>`<img class="gt" src="${s}" data-a="view" data-k="${a.k}" alt="Evidencia ${a.t} ${fd(a.f)}">`).join("")).join(""):"Todavía no hay fotografías. Adjúntalas al registrar una actividad."};
+const img=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.7))};i.onerror=()=>r(null);i.src=fr.result};fr.readAsDataURL(f)});
+async function saveAct(){const e=E.find(x=>x.id===S.sel),d=$("#fdsc").value.trim(),t=$("#ft2").value,pr=P.find(x=>x.id==$("#fp").value),p=pr?pr.n:$("#fpn").value.trim();
+if(!d||!$("#ff").value||!p){toast("Completa la fecha, la descripción y el responsable");return}
+const cl=t==="Inspección"&&$("#fcl").value,cb=$("#fcb").value.trim();if(cl&&!cb){toast("Indica quién certificó la inspección");return}
+const c=$("#sig"),ph=(await Promise.all([...$("#fe2").files].map(img))).filter(Boolean),rs=$("#frs").value;
+e.acts.push({k:++KC,c:cl?1:0,cb:cl?cb:"",cn:cl?$("#fcn").value.trim():"",t,f:$("#ff").value,d,p,sig:pr?pr.sig:(c.dataset.on?c.toDataURL():null),ev:ph.length,ph});if(pr)pr.usos.push({f:HOY,eq:e.id,t});if(!pr&&$("#fpg").checked&&c.dataset.on)P.push({id:"P"+(P.length+1),n:p,cargo:"Por definir",doc:"",sig:c.toDataURL(),on:true,aut:HOY,usos:[]});
+if(t==="Inspección"){const f=$("#ff").value;if(!e.ult||f>e.ult)e.ult=f;if(cl&&(!e.uc||f>e.uc))e.uc=f}
+if(rs&&rs!==e.estado){e.estado=rs;(e.log=e.log||[]).push({f:HOY,u:USR,c:["estado"]})}
+S.nt=t;render();toast("Actividad guardada en el historial")}
+function pick(t){if(!E.length){toast("Primero registra o importa un equipo");return}openM(`<h2>${t==="Inspección"?"Realizar inspección":"Registrar mantenimiento"}</h2><p class="sub">Elige el equipo.</p><select id="pks" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#000;margin-bottom:12px">${E.filter(x=>x.estado!=="Retirado de servicio").map(x=>`<option value="${x.id}">${x.id} · ${esc(x.tipo)} · ${esc(x.serie||"")}</option>`).join("")}</select><div class="acts"><button class="btn p" data-a="pkok" data-t="${t}">Continuar</button><button class="btn" data-a="fclose">Cancelar</button></div>`)}
+function view(k){let e,a;E.forEach(x=>x.acts.forEach(y=>{if(y.k==k){e=x;a=y}}));if(!a)return;const n=e.acts.slice().sort((p,q)=>p.f.localeCompare(q.f)).indexOf(a)+1;
+openM(`<h2>${a.t} · ${e.id}</h2><p class="sub">Registro ${n} de ${e.acts.length} · ${esc(e.tipo)} · ${fd(a.f)}</p><p><b>Descripción:</b> ${esc(a.d)}</p><p><b>Realizado por:</b> ${esc(a.p)}</p><p><b>Firma:</b><br>${a.sig?`<img class="sg" style="height:70px;max-width:220px" src="${a.sig}" alt="Firma">`:"Sin firma"}</p><p><b>Evidencias:</b><br>${(a.ph||[]).map(s=>`<img src="${s}" style="max-width:100%;max-height:260px;border-radius:8px;margin:0 8px 8px 0" alt="Evidencia">`).join("")||"Sin fotografías"}</p><p class="sub">Este registro es parte del historial y no se edita ni se elimina.</p><div class="acts"><button class="btn p" data-a="pdf" data-id="${e.id}" data-k="${a.k}">PDF individual</button><button class="btn" data-a="fclose">Cerrar</button></div>`)}
+document.addEventListener("change",ev=>{if(ev.target.id==="ft2")$("#cl0").style.display="none";if(ev.target.id==="fcl")$("#cb0").style.display=ev.target.value?"block":"none";if(ev.target.id==="fp"){const s=ev.target.value?"none":"block";$("#fpn").style.display=s;$("#fpl").style.display=s;$("#sg0").style.display=s}});
+const PM={Cuatrimestral:4,Trimestral:3};
+const nx=e=>{if(!e.ult)return null;const d=new Date(e.ult+"T00:00:00");d.setMonth(d.getMonth()+(PM[e.per]||3));return d};
+const fdd=d=>d?String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear():"—";
+const venc=e=>e.estado!=="Retirado de servicio"&&(!e.ult||nx(e)<TODAY);
+const es=e=>e.estado==="Operativo"&&(venc(e)||cvenc(e))?"Pendiente de inspección":e.estado;
+const uvc=e=>e.up?new Date(e.up+"T00:00:00"):(e.uc?addM(e.uc,12):null);
+const cvenc=e=>{if(e.estado==="Retirado de servicio")return false;const n=uvc(e);return e.ua==="No realizada"?!(n&&n>=TODAY):!n||n<TODAY};
+const cp=e=>cvenc(e)?` <span class="pill vio">${e.ua==="No realizada"||!e.uc?"Inspección anual pendiente":"Inspección anual vencida"}</span>`:"";
+const UC=["2026-03-10","2025-10-20","2026-06-15","2025-11-02","2026-01-25","2026-05-30","2026-09-01","2025-08-14","2026-02-18","2025-12-01","2026-07-07","2026-04-22"];E.forEach((e,i)=>e.uc=UC[i]);
+const nxp=e=>{if(e.estado==="Retirado de servicio")return"—";const n=nx(e);return (n?fdd(n):"Sin inspecciones")+(venc(e)?` <span class="pill bad">Vencida</span>`:"")+`<small style="display:block;color:var(--mut)">${e.per}</small>`};
+const per0=s=>{s=(s||"").toLowerCase();return Object.keys(PM).find(k=>k.toLowerCase()===s)||"Trimestral"};
+E.forEach((e,i)=>e.per=["Trimestral","Cuatrimestral"][i%2]);
+const P=["Persona ejemplo 1","Persona ejemplo 2","Persona ejemplo 3"].map((n,i)=>({id:"P"+(i+1),n,cargo:"Inspector (ejemplo)",doc:"",sig:null,on:true,aut:null,usos:[]}));
+function dir(){return `<div class="top"><div><h1>Directorio de inspectores y responsables</h1><p class="sub">Una firma solo se guarda con la autorización de su titular.</p></div><div class="acts"><button class="btn p" data-a="pnew">Registrar persona</button></div></div><div class="tw"><table><thead><tr><th>Nombre</th><th>Cargo</th><th>Identificación</th><th>Firma</th><th>Estado</th><th>Usos</th><th>Acciones</th></tr></thead><tbody>${P.map(p=>`<tr><td><b>${esc(p.n)}</b></td><td>${esc(p.cargo)}</td><td>${esc(p.doc||"—")}</td><td>${p.sig?`<img class="sg" src="${p.sig}" alt="Firma">`:"Sin firma"}</td><td>${p.on?'<span class="pill ok">Activo</span>':'<span class="pill mute">Inactivo</span>'}</td><td>${p.usos.length}</td><td><div class="acts"><button class="btn sm" data-a="pedit" data-id="${p.id}">Editar / firma</button><button class="btn sm" data-a="puso" data-id="${p.id}">Trazabilidad</button></div></td></tr>`).join("")}</tbody></table></div>`}
+function pad(c){const x=c.getContext("2d");x.lineWidth=2.4;x.lineCap="round";x.strokeStyle="#0b1730";let d=false;const p=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+c.onpointerdown=e=>{d=true;c.setPointerCapture(e.pointerId);const[a,b]=p(e);x.beginPath();x.moveTo(a,b)};c.onpointermove=e=>{if(!d)return;const[a,b]=p(e);x.lineTo(a,b);x.stroke();c.dataset.on=1};c.onpointerup=()=>d=false}
+function pform(id){const p=id?P.find(x=>x.id===id):{n:"",cargo:"",doc:"",on:true};S.pe=id||null;
+openM(`<h2>${id?"Editar persona":"Registrar persona"}</h2><div class="f" style="padding:12px 0"><div><label>Nombre completo *</label><input data-p="n" value="${esc(p.n)}"></div><div><label>Cargo</label><input data-p="cargo" value="${esc(p.cargo)}"></div><div><label>Identificación (si se requiere)</label><input data-p="doc" value="${esc(p.doc)}"></div><div><label>Estado del registro</label><select data-p="on"><option value="1" ${p.on?"selected":""}>Activo</option><option value="" ${p.on?"":"selected"}>Inactivo</option></select></div><div class="w"><label>${p.sig?"Firma actual (dibuja otra solo si quieres cambiarla)":"Firma manuscrita (dedo, mouse o lápiz)"}</label>${p.sig?`<img class="sg" style="height:60px" src="${p.sig}" alt="Firma">`:""}<canvas id="psig" width="700" height="150" style="width:100%;height:150px;background:#fff;border:1px solid var(--line);border-radius:8px;touch-action:none;display:block;margin-top:6px"></canvas></div><div class="w"><label><input type="checkbox" id="paut" style="width:auto;min-height:0"> El titular autoriza guardar y usar su firma en los documentos</label></div></div><p id="er" style="color:var(--bad);margin:0 0 8px"></p><div class="acts"><button class="btn p" data-a="psave">Guardar</button><button class="btn" data-a="pclr">Borrar trazo</button><button class="btn" data-a="fclose">Cancelar</button></div>`);pad($("#psig"))}
+function psave(){const v={};document.querySelectorAll("#mo [data-p]").forEach(i=>v[i.dataset.p]=i.value.trim());const er=m=>$("#er").textContent=m,c=$("#psig"),neu=c.dataset.on;
+if(!v.n)return er("El nombre es obligatorio.");if(neu&&!$("#paut").checked)return er("Para guardar la firma, confirma la autorización del titular.");
+let p=S.pe?P.find(x=>x.id===S.pe):null;if(!p){p={id:"P"+(P.length+1),sig:null,aut:null,usos:[]};P.push(p)}
+Object.assign(p,{n:v.n,cargo:v.cargo,doc:v.doc,on:!!v.on});if(neu){p.sig=c.toDataURL();p.aut=HOY}closeM();render();toast("Persona guardada")}
+function puso(id){const p=P.find(x=>x.id===id);openM(`<h2>Trazabilidad de la firma</h2><p class="sub">${esc(p.n)} · autorización: ${p.aut?fd(p.aut):"sin firma guardada"}</p><ul class="l">${p.usos.map(u=>`<li><div>${u.t} · ${u.eq}</div><span>${fd(u.f)}</span></li>`).join("")||"<li>La firma aún no se ha usado.</li>"}</ul><p class="sub">Las actividades ya firmadas conservan la firma que tenían; cambiarla aquí no las modifica.</p><div class="acts"><button class="btn" data-a="fclose">Cerrar</button></div>`)}
+const GD=[["tipo","Tipo de equipo"],["fab","Fabricante"],["prov","Proveedor"],["compra","Fecha de compra",1],["ref","Referencia"],["cert","Certificaciones"],["serie","Serie"],["lote","Lote"],["anio","Año de fabricación"],["vida","Vida útil"],["uso","Fecha de puesta en uso",1],["area","Área responsable"],["estado","Estado"],["id","N.º de identificación interno"]];
+function pdfTab(e,acts){return `<button class="btn p" data-a="pdf" data-id="${e.id}">Ver PDF completo</button><br><br>`+acts.map(a=>`<button class="btn sm" data-a="pdf" data-id="${e.id}" data-k="${a.k}">PDF individual</button> ${a.c?"Inspección anual certificada":a.t} · ${fd(a.f)}<br>`).join("")}
+function pdfDoc(id,k){const e=E.find(x=>x.id===id),all=e.acts.slice().sort((a,b)=>a.f.localeCompare(b.f)),one=k?all.filter(a=>a.k==k):all;
+const row=a=>`<tr><td>${a.c?"Inspección anual certificada":a.t}${a.cb?`<br>Certificó: ${esc(a.cb)}`:""}</td><td>${fd(a.f)}</td><td>${esc(a.d)}<div class="ph">${(a.ph||[]).map(s=>`<img src="${s}" alt="Evidencia">`).join("")}</div></td><td>${esc(a.p)}</td><td>${a.sig?`<img class="sg" src="${a.sig}" alt="Firma">`:"—"}</td></tr>`;
+openM(`<div class="acts noprint"><button class="btn p" data-a="pdfdl" data-id="${id}" data-k="${k||""}">Descargar PDF</button><button class="btn" data-a="pdfsh" data-id="${id}" data-k="${k||""}">Compartir</button><button class="btn" data-a="prt">Imprimir</button><button class="btn" data-a="fclose">Cerrar</button></div><p class="sub noprint">Vista del documento. «Descargar PDF» crea el archivo real, con número de página; «Compartir» abre las opciones del dispositivo (Drive, correo…).</p><div class="pdf"><table><tr><td style="width:130px;text-align:center">${S.logo?`<img src="${S.logo}" style="max-width:110px;max-height:70px" alt="Logo">`:"LOGO DE LA EMPRESA"}</td><td style="text-align:center"><b style="font-size:15px">HOJA DE VIDA Y SEGUIMIENTO DEL EQUIPO</b>${k?`<br>Registro individual: ${one[0].c?"Inspección anual certificada":one[0].t} · ${fd(one[0].f)}`:""}</td><td style="width:190px">Código: <b>${CTL.codigo}</b><br>Fecha: <b>${fd(CTL.fecha)}</b><br>Emite: <b>${CTL.emite}</b><br>Versión: <b>${CTL.version}</b></td></tr></table>
+<div class="pt">DATOS GENERALES DEL EQUIPO</div><table>${[0,3,6,9,12].map(i=>`<tr>${i===0?`<td rowspan="5" style="width:120px;text-align:center">${e.foto?`<img src="${e.foto}" style="max-width:110px;max-height:110px" alt="Foto del equipo">`:"Sin foto"}</td>`:""}${GD.slice(i,i+3).map(([f,l,d])=>`<td><small>${l}</small><br><b>${esc(d?fd(e[f]):e[f])}</b></td>`).join("")}</tr>`).join("")}</table>
+<div class="pt">PROGRAMA DE INSPECCIÓN</div><table><tr><td>Periódica: <b>${e.per}</b> · última ${fd(e.ult)}</td><td>Inspección anual (fabricante): <b>${e.ua==="No realizada"||!e.uc?"No realizada":"Realizada el "+fd(e.uc)}</b> · próxima <b>${uvc(e)?fdd(uvc(e)):"—"}</b></td></tr></table>
+<div class="pt">DESCRIPCIÓN DE MANTENIMIENTOS E INSPECCIONES</div><table><thead><tr><th>Tipo</th><th style="width:80px">Fecha</th><th>Descripción</th><th>Realizado por</th><th style="width:120px">Firma</th></tr></thead><tbody>${one.map(row).join("")||"<tr><td colspan=5>Sin registros.</td></tr>"}</tbody></table>
+<p style="margin-top:10px;font-size:11px;border-top:1px solid #8a94a6;padding-top:4px">${CTL.codigo} · Versión ${CTL.version} · Hoja de vida ${e.id} · Documento controlado: la copia impresa puede estar desactualizada · Generado el ${fd(HOY)}</p></div>`);$(".md").style.width="min(900px,100%)"}
+const DEMOE=E.splice(0),DEMOP=P.splice(0);
+let CUR=null,DB=null,META=null,EMPS=[];const CACHE=new Map();
+const idb=(n,st)=>new Promise((ok,no)=>{const r=indexedDB.open(n,1);r.onupgradeneeded=()=>st.forEach(s=>r.result.createObjectStore(s,{keyPath:"id"}));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=(db,s,m,f)=>new Promise((ok,no)=>{const t=db.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)});
+let svT=null;function sv(){clearTimeout(svT);svT=setTimeout(svNow,250)}
+async function svNow(){if(!CUR||!DB)return;try{const w=[];
+for(const e of E){e.emp=CUR.id;e.uid=e.uid||crypto.randomUUID();e.acts.forEach(a=>a.u=a.u||crypto.randomUUID());let s=JSON.stringify(e);if(CACHE.get("e"+e.id)!==s){if(CACHE.has("e"+e.id)||!e.mod)e.mod=Date.now();s=JSON.stringify(e);w.push(["equipos",e,"e"+e.id,s])}}
+for(const p of P){p.emp=CUR.id;p.uid=p.uid||crypto.randomUUID();let s=JSON.stringify(p);if(CACHE.get("p"+p.id)!==s){if(CACHE.has("p"+p.id)||!p.mod)p.mod=Date.now();s=JSON.stringify(p);w.push(["personas",p,"p"+p.id,s])}}
+const cf={ctl:{...CTL},logo:S.logo},cs=JSON.stringify(cf);if(CACHE.get("c")!==cs)w.push(["config",{id:"cfg",emp:CUR.id,...cf},"c",cs]);
+if(!w.length)return;await new Promise((ok,no)=>{const t=DB.transaction(["equipos","personas","config"],"readwrite");w.forEach(([s,o])=>{if(o.emp!==CUR.id)throw new Error("Operación de otra empresa bloqueada");t.objectStore(s).put(o)});t.oncomplete=ok;t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)});w.forEach(x=>CACHE.set(x[2],x[3]))}catch(er){toast("No se pudo guardar: "+er.message)}}
+async function openEmp(id){try{const em=EMPS.find(x=>x.id===id);DB=await idb("cima_emp_"+id,["equipos","personas","config"]);const g=s=>tx(DB,s,"readonly",o=>o.getAll());
+const [es,ps,cf]=await Promise.all([g("equipos"),g("personas"),g("config")]);
+if(es.some(x=>x.emp!==id)||ps.some(x=>x.emp!==id))throw new Error("hay datos de otra empresa");
+CUR=em;CACHE.clear();E.length=0;P.length=0;E.push(...es);P.push(...ps);
+const c=cf[0];Object.assign(CTL,{codigo:"",fecha:HOY,emite:"",version:"01"},c?c.ctl:{});S.logo=c?c.logo:null;
+es.forEach(e=>CACHE.set("e"+e.id,JSON.stringify(e)));ps.forEach(p=>CACHE.set("p"+p.id,JSON.stringify(p)));if(c)CACHE.set("c",JSON.stringify({ctl:c.ctl,logo:c.logo}));
+KC=Math.max(KC,...E.flatMap(e=>e.acts.map(a=>a.k||0)));
+S.sel=E[0]?E[0].id:null;S.v="dash";S.q="";S.ft=S.fe=S.fa="";S.pg=0;render();lbWarn()}catch(er){toast("No se pudo abrir la empresa: "+er.message)}}
+async function empNew(){const n=$("#en").value.trim();if(!n){toast("Escribe el nombre de la empresa");return}if(EMPS.some(x=>x.nombre.toLowerCase()===n.toLowerCase())){toast("Ya existe una empresa con ese nombre");return}
+const em={id:"e"+Date.now().toString(36),nombre:n,creada:HOY},demo=$("#ee").checked;await tx(META,"empresas","readwrite",s=>s.put(em));EMPS.push(em);await openEmp(em.id);
+if(demo){DEMOE.forEach(x=>E.push(JSON.parse(JSON.stringify(x))));DEMOP.forEach(x=>P.push(JSON.parse(JSON.stringify(x))));S.sel=E[0].id;await svNow();render()}}
+async function leave(){await svNow();if(DB)DB.close();DB=null;CUR=null;E.length=0;P.length=0;CACHE.clear();S.v="dash";S.logo=null;S.sel=null;render()}
+function empV(){return `<div style="max-width:560px;margin:6vh auto"><h1>Elige la empresa</h1><p class="sub">Cada empresa tiene su información completamente independiente en este dispositivo.</p><div class="grid" style="margin-top:14px">${EMPS.map(x=>`<button class="btn" style="text-align:left;padding:14px" data-a="emp" data-id="${x.id}"><b style="font:600 20px 'Barlow Condensed'">${esc(x.nombre)}</b></button>`).join("")||`<div class="card">Todavía no hay empresas. Crea la primera.</div>`}</div><div class="card" style="margin-top:14px"><h2>Crear empresa</h2><div class="f" style="padding:10px 0 0"><div class="w"><label>Nombre de la empresa</label><input id="en"></div><div class="w"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ee" style="width:auto;min-height:0"> Cargar 12 equipos de ejemplo (solo para una empresa de pruebas: los equipos no se pueden eliminar)</label></div><div class="w"><button class="btn p" data-a="empnew">Crear y entrar</button></div></div></div></div>`}
+function vacio(){return `<div class="card" style="margin-top:20px"><h2>Todavía no hay equipos</h2><p class="sub">Registra el primero o importa tu Excel desde el inventario.</p><div class="acts" style="margin-top:10px"><button class="btn p" data-a="soon" data-l="Registrar equipo">Registrar equipo</button><button class="btn" data-a="go" data-v="inv">Ir al inventario</button></div></div>`}
+function cfgV(){setTimeout(est,0);return `<div class="top"><div><h1>Configuración</h1><p class="sub">${esc(CUR.nombre)} · los datos de cada empresa son independientes.</p></div></div><div class="grid two" style="margin-top:0"><div class="card"><h2>Logo y control documental</h2><p class="sub">Salen en el encabezado de las hojas de vida y los PDF de esta empresa.</p><div class="acts" style="margin-top:10px"><label class="logo" for="lg" style="width:150px">${S.logo?`<img src="${S.logo}" alt="Logo">`:"Cargar logo"}</label><input id="lg" type="file" accept="image/*" hidden><button class="btn" data-a="ctl">Editar control documental</button></div></div><div class="card"><h2>Espacio de almacenamiento</h2><p id="spc" class="sub">Calculando…</p><p class="sub">Los datos se guardan en este dispositivo. Para pasarlos a otro, usa las copias de seguridad de abajo.</p></div></div><div class="card" style="margin-top:12px"><h2>Copias de seguridad</h2><p class="sub">Esto <b>no es sincronización automática</b>: lo que cambies en un dispositivo no aparece en el otro hasta que crees una copia aquí y la restaures allá. La copia incluye equipos, hojas de vida, inspecciones, mantenimientos, fotos, firmas, directorio, logo y control documental de <b>${esc(CUR.nombre)}</b>. Guárdala en el Google Drive de la empresa.</p><div class="acts" style="margin-top:10px"><button class="btn p" data-a="bk">Crear copia de seguridad</button><button class="btn" data-a="bks">Compartir copia (Drive…)</button><label class="btn" for="bki">Importar copia</label><input id="bki" type="file" accept=".zip" hidden></div><p class="sub" id="bkl" style="margin-top:8px">${lbTxt()}</p></div>`}
+function est(){const n=navigator.storage;if(!n||!n.estimate)return;n.estimate().then(r=>{const m=x=>(x/1048576).toFixed(0)+" MB",p=r.quota?r.usage/r.quota*100:0,el=$("#spc");const o=own();if(el)el.textContent="Esta empresa: "+(o.s/1048576).toFixed(1)+" MB ("+E.length+" equipos, "+o.f+" fotos y firmas). Usado: "+m(r.usage)+" de unos "+m(r.quota)+" disponibles en este navegador ("+p.toFixed(1)+"%)"+(p>80?". ¡Poco espacio! Haz una copia y libera espacio.":"")})}
+fsave=(o=>function(){const r=o.apply(this,arguments);sv();return r})(fsave);fret=(o=>function(){const r=o.apply(this,arguments);sv();return r})(fret);iok=(o=>function(){const r=o.apply(this,arguments);sv();return r})(iok);psave=(o=>function(){const r=o.apply(this,arguments);sv();return r})(psave);cts=(o=>function(){const r=o.apply(this,arguments);sv();return r})(cts);saveAct=(o=>async function(){await o.apply(this,arguments);sv()})(saveAct);
+document.addEventListener("change",ev=>{if(ev.target.id==="efoto"&&ev.target.files[0])img(ev.target.files[0]).then(s=>{if(!s)return;S.nf=s;const p=$("#efp");p.src=s;p.style.display="block"})});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)svNow()});
+async function initApp(){try{META=await idb("cima_meta",["empresas"]);EMPS=(await tx(META,"empresas","readonly",s=>s.getAll())).sort((a,b)=>a.nombre.localeCompare(b.nombre));if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();render()}catch(er){$("#m").innerHTML=`<div class="card" style="margin:8vh auto;max-width:520px"><h2>No se puede guardar en este navegador</h2><p class="sub">El almacenamiento local está bloqueado (¿modo privado?). Abre la aplicación en una ventana normal.</p></div>`}}
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const addM=(s,n)=>{const d=new Date(s+"T00:00:00");d.setMonth(d.getMonth()+n);return d};
+function anualM(id){const e=E.find(x=>x.id===id);S.an=id;openM(`<h2>Inspección anual · ${e.id}</h2><p class="sub">La hace el fabricante o un centro autorizado. Aquí solo registras si se hizo y la fecha de la siguiente.</p><div class="f" style="padding:12px 0"><div class="w"><label>¿Se realizó la inspección anual?</label><select id="aua"><option>Realizada</option><option>No realizada</option></select></div><div><label>Fecha en que se realizó (si se realizó)</label><input id="auc" type="date" value="${e.uc||""}"></div><div><label>Fecha de la siguiente inspección anual</label><input id="aup" type="date" value="${e.up||""}"></div><div class="w"><label>Observación (opcional)</label><input id="aob"></div></div><p id="er" style="color:var(--bad);margin:0 0 8px"></p><div class="acts"><button class="btn p" data-a="asave">Guardar</button><button class="btn" data-a="fclose">Cancelar</button></div>`)}
+function asave(){const e=E.find(x=>x.id===S.an),ua=$("#aua").value,uc=$("#auc").value,up=$("#aup").value,er=m=>$("#er").textContent=m;
+if(ua==="Realizada"&&!uc)return er("Indica la fecha en que se realizó.");if(ua==="Realizada"&&up&&up<=uc)return er("La fecha siguiente debe ser posterior a la realizada.");
+e.ua=ua;if(ua==="Realizada"){e.uc=uc;e.up=up||iso(addM(uc,12))}else if(up)e.up=up;
+(e.anh=e.anh||[]).push({f:HOY,u:USR,ua,uc:ua==="Realizada"?uc:"",up:e.up||"",obs:$("#aob").value.trim()});(e.log=e.log||[]).push({f:HOY,u:USR,c:["inspección anual"]});closeM();render();toast("Inspección anual registrada")}
+asave=(o=>function(){const r=o.apply(this,arguments);sv();return r})(asave);
+document.addEventListener("change",ev=>{if(ev.target.id==="auc"&&ev.target.value)$("#aup").value=iso(addM(ev.target.value,12));if(ev.target.id==="bki"&&ev.target.files[0]){bkOpen(ev.target.files[0]);ev.target.value=""}});
+const hex=async b=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",b))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const d64=u=>{const [h,d]=u.split(",");return{mime:h.match(/:(.*?);/)[1],bin:Uint8Array.from(atob(d),c=>c.charCodeAt(0))}};
+const toURL=(m,b)=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(new Blob([b],{type:m}))});
+async function pk(v,F){if(typeof v==="string"&&v.startsWith("data:image/")){const x=d64(v),h=await hex(x.bin);F[h]=F[h]||x;return "blob:"+h}if(Array.isArray(v)){const r=[];for(const y of v)r.push(await pk(y,F));return r}if(v&&typeof v==="object"){const o={};for(const k in v)o[k]=await pk(v[k],F);return o}return v}
+async function unpk(v,F){if(typeof v==="string"&&v.startsWith("blob:")&&F[v.slice(5)])return F[v.slice(5)];if(Array.isArray(v)){const r=[];for(const y of v)r.push(await unpk(y,F));return r}if(v&&typeof v==="object"){const o={};for(const k in v)o[k]=await unpk(v[k],F);return o}return v}
+const lastMod=()=>Math.max(0,...E.map(e=>e.mod||0),...P.map(p=>p.mod||0));
+const uniq=a=>[...new Map(a.map(x=>[JSON.stringify(x),x])).values()];
+function bkName(t){const d=new Date(),p=n=>String(n).padStart(2,"0");return "CIMA_"+CUR.nombre.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"-")+"_"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())+"_"+(/Android/.test(navigator.userAgent)?"Tablet":"PC")+(t?"_"+t:"")+".zip"}
+async function dl(name,blob){const d=window.claude&&claude.use?await claude.use("downloads"):null;if(d){await d.save({filename:name,data:blob});return}const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function mkZip(){await svNow();const F={},eq=await pk(E,F),pe=await pk(P,F),cf=await pk({ctl:{...CTL},logo:S.logo},F),z=new JSZip(),acts=E.flatMap(e=>e.acts);
+const mf={formato:"CIMA-BACKUP",version:1,empresa:{id:CUR.id,nombre:CUR.nombre},creada:new Date().toISOString(),ultimoCambio:lastMod(),conteos:{equipos:E.length,inspecciones:acts.filter(a=>a.t==="Inspección").length,mantenimientos:acts.filter(a=>a.t==="Mantenimiento").length,personas:P.length,fotos:Object.keys(F).length},datos:{},archivos:{}};
+const dat={"datos/equipos.json":JSON.stringify(eq),"datos/personas.json":JSON.stringify(pe),"datos/config.json":JSON.stringify(cf)};
+for(const k in dat){z.file(k,dat[k]);mf.datos[k]=await hex(new TextEncoder().encode(dat[k]))}
+for(const h in F){z.file("archivos/"+h,F[h].bin);mf.archivos[h]=F[h].mime}
+z.file("manifest.json",JSON.stringify(mf,null,1));return{blob:await z.generateAsync({type:"blob",compression:"DEFLATE"}),mf}}
+async function bkCreate(){try{const {blob,mf}=await mkZip(),n=bkName();await dl(n,blob);lbSet();toast("Copia creada: "+(blob.size/1048576).toFixed(1)+" MB · "+mf.conteos.equipos+" equipos");const l=$("#bkl");if(l)l.textContent="Copia creada: "+n}catch(e){toast(e&&e.code==="declined"?"Copia cancelada":"No se pudo crear la copia: "+((e&&(e.message||e.code))||"error"))}}
+async function bkShare(){try{const {blob}=await mkZip(),f=new File([blob],bkName(),{type:"application/zip"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:"Copia de seguridad CIMA"});else toast("Este navegador no permite compartir archivos. Usa Crear copia y guárdala en Drive.")}catch(e){if(e.name!=="AbortError")toast("No se pudo compartir: "+e.message+". Usa Crear copia.")}}
+async function bkOpen(f){try{const z=await JSZip.loadAsync(f),m0=z.file("manifest.json");if(!m0)throw new Error("no es una copia de CIMA");const mf=JSON.parse(await m0.async("string"));
+if(mf.formato!=="CIMA-BACKUP")throw new Error("formato desconocido");if(mf.version>1)throw new Error("fue creada con una versión más nueva de CIMA");
+const dat={};for(const k in mf.datos){const zf=z.file(k);if(!zf)throw new Error("falta "+k);const t=await zf.async("uint8array");if(await hex(t)!==mf.datos[k])throw new Error("archivo dañado ("+k+")");dat[k]=JSON.parse(new TextDecoder().decode(t))}
+const F={};for(const h in mf.archivos){const zf=z.file("archivos/"+h);if(!zf)throw new Error("falta una foto o firma");const b=await zf.async("uint8array");if(await hex(b)!==h)throw new Error("foto o firma dañada");F[h]=await toURL(mf.archivos[h],b)}
+S.bk={mf,eq:await unpk(dat["datos/equipos.json"],F),pe:await unpk(dat["datos/personas.json"],F),cf:await unpk(dat["datos/config.json"],F),prev:false};bkShow()}catch(er){toast("Copia no válida: "+er.message)}}
+function bkShow(){const b=S.bk,m=b.mf,mis=m.empresa.id!==CUR.id,c=m.conteos;
+openM(`<h2>Restaurar copia</h2><p><b>Empresa de la copia:</b> ${esc(m.empresa.nombre)}<br><b>Creada:</b> ${new Date(m.creada).toLocaleString("es-CO")}<br><b>Contiene:</b> ${c.equipos} equipos · ${c.inspecciones} inspecciones · ${c.mantenimientos} mantenimientos · ${c.personas} personas · ${c.fotos} fotos y firmas</p><p><b>Empresa seleccionada ahora:</b> ${esc(CUR.nombre)} · ${E.length} equipos</p>${mis?`<p style="color:var(--bad)"><b>Atención:</b> esta copia es de otra empresa. Restaurarla aquí mezclaría información de dos empresas.<br><label><input type="checkbox" id="bkx" style="width:auto;min-height:0"> Entiendo y confirmo que quiero restaurarla en ${esc(CUR.nombre)}</label></p>`:""}${lastMod()>(m.ultimoCambio||0)?`<p style="color:#8a5a00"><b>Aviso:</b> tus datos actuales tienen cambios más recientes que esta copia.</p>`:""}<div class="f" style="padding:6px 0"><div class="w"><label>¿Cómo restaurar?</label><select id="bkm"><option value="r">Reemplazar: la empresa queda igual a la copia (recomendado)</option><option value="c">Combinar: agrega lo que falta y no borra nada</option></select></div></div><p class="sub">Reemplazar borra los datos actuales de esta empresa en este dispositivo. Antes debes guardar una copia de lo actual.</p><p id="er" style="color:var(--bad)"></p><div class="acts"><button class="btn" data-a="bkprev">Guardar copia de mis datos actuales</button><button class="btn p" data-a="bkgo">Restaurar</button><button class="btn" data-a="fclose">Cancelar</button></div>`)}
+async function bkprev(){try{const {blob}=await mkZip();await dl(bkName("antes-de-restaurar"),blob);S.bk.prev=true;$("#er").textContent="";toast("Copia de tus datos actuales guardada")}catch(e){$("#er").textContent="No se guardó la copia previa."}}
+function renum(){let n=0;E.forEach(e=>e.acts.forEach(a=>a.k=++n));KC=n}
+async function bkgo(){const b=S.bk,er=t=>$("#er").textContent=t,mode=$("#bkm").value;let msg;
+if(b.mf.empresa.id!==CUR.id&&!$("#bkx").checked)return er("Confirma que quieres restaurar una copia de otra empresa.");
+if(mode==="r"&&E.length&&!b.prev)return er("Primero guarda una copia de tus datos actuales (botón de arriba).");
+try{if(mode==="r"){await new Promise((ok,no)=>{const t=DB.transaction(["equipos","personas","config"],"readwrite");["equipos","personas","config"].forEach(s=>t.objectStore(s).clear());t.oncomplete=ok;t.onerror=()=>no(t.error)});
+E.length=0;P.length=0;E.push(...b.eq);P.push(...b.pe);Object.assign(CTL,{codigo:"",fecha:HOY,emite:"",version:"01"},b.cf.ctl||{});S.logo=b.cf.logo||null;CACHE.clear();msg="Restaurados "+E.length+" equipos y "+P.length+" personas"}
+else{let add=0,upd=0,skip=0,pa=0;const byU=new Map(E.map(e=>[e.uid,e])),codes=new Set(E.map(e=>e.id.toLowerCase()));
+for(const x of b.eq){const cur=x.uid&&byU.get(x.uid);if(cur){const au=new Set(cur.acts.map(a=>a.u));let n=0;x.acts.forEach(a=>{if(!au.has(a.u)){cur.acts.push(a);n++}});
+const acts=cur.acts,log=cur.log||[],anh=cur.anh||[],ult=[cur.ult,x.ult].filter(Boolean).sort().pop()||"";if((x.mod||0)>(cur.mod||0)){Object.assign(cur,x);upd++}cur.acts=acts;cur.log=uniq([...log,...(x.log||[])]);cur.anh=uniq([...anh,...(x.anh||[])]);cur.ult=ult;if(n&&!((x.mod||0)>(cur.mod||0)))upd++}
+else if(codes.has(x.id.toLowerCase()))skip++;else{E.push(x);codes.add(x.id.toLowerCase());add++}}
+for(const q of b.pe){if(P.some(p=>p.uid&&p.uid===q.uid))continue;let id=q.id;while(P.some(p=>p.id===id))id="P"+(P.length+1+Math.floor(Math.random()*1000));P.push({...q,id});pa++}
+if(!S.logo&&b.cf.logo)S.logo=b.cf.logo;msg="Combinadas: "+add+" equipos nuevos, "+upd+" actualizados, "+skip+" omitidos por código repetido, "+pa+" personas nuevas"}
+renum();await svNow();closeM();S.sel=E[0]?E[0].id:null;render();toast(msg)}catch(e){er("No se pudo restaurar: "+e.message)}}
+bkgo=(o=>function(){return o.apply(this,arguments)})(bkgo);
+const pimg=(u,png)=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=i.naturalWidth||300;c.height=i.naturalHeight||150;const x=c.getContext("2d");if(!png){x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height)}x.drawImage(i,0,0,c.width,c.height);ok(c.toDataURL(png?"image/png":"image/jpeg",.85))};i.onerror=()=>ok(null);i.src=u});
+async function mkPdf(id,k){const e=E.find(x=>x.id===id),all=e.acts.slice().sort((a,b)=>a.f.localeCompare(b.f)),one=k?all.filter(a=>a.k==k):all;
+const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),NV=[11,23,48],GR=[138,148,166];
+const logo=S.logo?await pimg(S.logo,true):null,foto=e.foto?await pimg(e.foto,false):null;
+const fit=(u,x,y,w,h,c)=>{if(!u)return;const p=d.getImageProperties(u),s=Math.min(w/p.width,h/p.height),iw=p.width*s,ih=p.height*s;d.addImage(u,p.fileType,x+(c?(w-iw)/2:0),y+(c?(h-ih)/2:0),iw,ih)};
+let y=44;const bar=t=>{if(y>255){d.addPage();y=44}d.setFillColor(...NV);d.rect(15,y,180,6.5,"F");d.setTextColor(255,255,255);d.setFont("helvetica","bold");d.setFontSize(9);d.text(t,17,y+4.5);y+=6.5;d.setTextColor(0,0,0)};
+if(k&&one[0]){d.setFont("helvetica","bold");d.setFontSize(10);d.setTextColor(...NV);d.text("Registro individual: "+(one[0].c?"Inspección anual certificada":one[0].t)+" · "+fd(one[0].f),15,y);y+=5}
+bar("DATOS GENERALES DEL EQUIPO");const gw=foto?145:180,cw=gw/3,ch=12.5;
+GD.forEach(([f,l,dt],i)=>{const cx=15+(i%3)*cw,cy=y+Math.floor(i/3)*ch;d.setDrawColor(...GR);d.setLineWidth(.2);d.rect(cx,cy,cw,ch);d.setFont("helvetica","normal");d.setFontSize(6.5);d.setTextColor(90,90,90);d.text(l,cx+2,cy+3.5);d.setFont("helvetica","bold");d.setFontSize(8);d.setTextColor(0,0,0);const v=String(dt?fd(e[f]):(e[f]??""))||"—";d.text(d.splitTextToSize(v,cw-4).slice(0,2),cx+2,cy+7,{lineHeightFactor:1.05})});
+if(foto){d.setDrawColor(...GR);d.rect(15+gw+2,y,33,ch*5);fit(foto,15+gw+3,y+1,31,ch*5-2,true)}
+y+=ch*5+4;
+if(!k){bar("PROGRAMA DE INSPECCIÓN");const an=(e.ua==="No realizada"||!e.uc)?"No realizada":"Realizada el "+fd(e.uc);d.setDrawColor(...GR);d.rect(15,y,90,11);d.rect(105,y,90,11);d.setFont("helvetica","normal");d.setFontSize(8);d.setTextColor(0,0,0);
+d.text(["Inspección periódica: "+e.per+" (cualquier persona)","Última: "+fd(e.ult)+" · Próxima: "+(nx(e)?fdd(nx(e)):"—")],17,y+4.2);d.text(["Inspección anual (fabricante): "+an,"Próxima: "+(uvc(e)?fdd(uvc(e)):"—")],107,y+4.2);y+=15}
+bar("DESCRIPCIÓN DE MANTENIMIENTOS E INSPECCIONES");const body=[];
+for(const a of one){body.push([(a.c?"Inspección anual certificada":a.t)+(a.cb?"\nCertificó: "+a.cb:""),fd(a.f),a.d,a.p,{content:"",sig:a.sig?await pimg(a.sig,true):null,styles:{minCellHeight:14}}]);
+const ph=a.ph||[];for(let i=0;i<ph.length;i+=5)body.push([{content:"",colSpan:5,ph:await Promise.all(ph.slice(i,i+5).map(s=>pimg(s,false))),styles:{minCellHeight:27}}])}
+if(!body.length)body.push([{content:"Sin registros.",colSpan:5}]);
+d.autoTable({startY:y,margin:{top:42,bottom:20,left:15,right:15},head:[["Tipo","Fecha","Descripción","Realizado por","Firma"]],body,theme:"grid",styles:{font:"helvetica",fontSize:8.5,cellPadding:2,lineColor:GR,lineWidth:.2,textColor:0,valign:"top"},headStyles:{fillColor:[233,237,243],textColor:0,fontStyle:"bold"},columnStyles:{0:{cellWidth:30},1:{cellWidth:20},2:{cellWidth:68},3:{cellWidth:30},4:{cellWidth:32}},rowPageBreak:"avoid",
+didDrawCell:h=>{const r=h.cell.raw;if(h.section!=="body"||!r||typeof r!=="object")return;if(r.sig)fit(r.sig,h.cell.x+2,h.cell.y+1.5,h.cell.width-4,h.cell.height-3,true);if(r.ph)r.ph.forEach((u,i)=>fit(u,h.cell.x+2+i*35,h.cell.y+1.5,33,h.cell.height-3,true))}});
+const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setDrawColor(...GR);d.setLineWidth(.3);d.rect(15,12,180,24);d.line(49,12,49,36);d.line(143,12,143,36);
+if(logo)fit(logo,17,14,30,20,true);else{d.setFont("helvetica","normal");d.setFontSize(7);d.setTextColor(120,120,120);d.text("LOGO DE LA EMPRESA",32,25,{align:"center"})}
+d.setFont("helvetica","bold");d.setFontSize(12);d.setTextColor(...NV);d.text(["HOJA DE VIDA Y SEGUIMIENTO","DEL EQUIPO"],96,22,{align:"center"});
+[["Código",CTL.codigo],["Fecha",fd(CTL.fecha)],["Emite",CTL.emite],["Versión",CTL.version]].forEach(([l,v],j)=>{d.setFontSize(7.5);d.setTextColor(0,0,0);d.setFont("helvetica","bold");d.text(l+":",145,18+j*5);d.setFont("helvetica","normal");d.text(String(d.splitTextToSize(v||"—",32)[0]),159,18+j*5)});
+d.line(15,282,195,282);d.setFontSize(7);d.setTextColor(70,70,70);d.text((CTL.codigo||"—")+" · Versión "+(CTL.version||"—")+" · Hoja de vida "+e.id+" · "+CUR.nombre,15,286);d.text("Página "+i+" de "+n,195,286,{align:"right"})}
+return d.output("blob")}
+const slg=()=>CUR.nombre.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"-");
+function pdfName(id,k){const a=k&&E.find(x=>x.id===id).acts.find(y=>y.k==k);return a?"Registro_"+id+"_"+(a.c?"InspeccionAnual":a.t.normalize("NFD").replace(/[\u0300-\u036f]/g,""))+"_"+a.f+".pdf":"HojaDeVida_"+id+"_"+slg()+"_"+HOY+".pdf"}
+async function pdfGo(id,k,sh){try{toast("Generando PDF…");const blob=await mkPdf(id,k),n=pdfName(id,k);if(sh){const f=new File([blob],n,{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:n});else toast("Este navegador no permite compartir; usa Descargar PDF")}else{await dl(n,blob);toast("PDF listo: "+n)}}catch(e){if(e&&e.name==="AbortError")return;toast(e&&e.code==="declined"?"Descarga cancelada":"No se pudo generar el PDF: "+((e&&(e.message||e.code))||"error"))}}
+const XH=["Número de identificación interno","Tipo de equipo","Fabricante","Proveedor","Fecha de compra","Referencia","Certificaciones","Serie","Lote","Año de fabricación","Vida útil","Fecha de puesta en uso","Área responsable","Estado","Periodicidad de inspección","Última inspección periódica","Última inspección anual certificada","Estado actual (calculado)","Próxima inspección periódica","Próxima inspección anual","Tiene foto"];
+const XK=["id","tipo","fab","prov","compra","ref","cert","serie","lote","anio","vida","uso","area","estado","per","ult","uc"];
+const dt2=s=>s?s.split("-").reverse().join("/"):"";
+const xRows=()=>[XH].concat(E.map(e=>XK.map((k,i)=>[4,11,15,16].includes(i)?dt2(e[k]):(e[k]??"")).concat([es(e),e.estado==="Retirado de servicio"||!nx(e)?"":fdd(nx(e)),e.estado==="Retirado de servicio"||!uvc(e)?"":fdd(uvc(e)),e.foto?"Sí":"No"])));
+function xBlob(sh){const wb=XLSX.utils.book_new();sh.forEach(([n,r])=>{const ws=XLSX.utils.aoa_to_sheet(r);ws["!cols"]=r[0].map((h,i)=>({wch:Math.min(45,Math.max(String(h).length,...r.slice(1,80).map(q=>String(q[i]??"").length))+2)}));XLSX.utils.book_append_sheet(wb,ws,n)});return new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})],{type:"application/octet-stream"})}
+function expM(){openM(`<h2>Exportar</h2><p class="sub">${esc(CUR.nombre)} · ${E.length} equipos</p><div class="grid" style="margin-top:10px"><button class="btn" data-a="xe">Inventario en Excel (.xlsx)</button><button class="btn" data-a="xc">Inventario en CSV (.csv)</button><button class="btn" data-a="xh">Hojas de vida en Excel (equipos, actividades, cambios e inspección anual)</button></div><p class="sub" style="margin-top:10px">El inventario trae las mismas columnas de la plantilla de importación, así que se puede volver a importar. Para respaldar todo, con fotos y firmas, usa Copias de seguridad en Configuración.</p><div class="acts" style="margin-top:10px"><button class="btn" data-a="fclose">Cerrar</button></div>`)}
+async function xExp(t){if(!E.length){toast("No hay equipos para exportar");return}try{const s="CIMA_"+slg()+"_"+(t==="h"?"hojas-de-vida":"inventario")+"_"+HOY;let blob,n;
+if(t==="c"){blob=new Blob(["\ufeff"+XLSX.utils.sheet_to_csv(XLSX.utils.aoa_to_sheet(xRows()))],{type:"text/csv"});n=s+".csv"}
+else if(t==="x"){blob=xBlob([["Equipos",xRows()]]);n=s+".xlsx"}
+else{const A=[["Código del equipo","Tipo","Clase","Fecha","Descripción","Realizado por","Certificó (anual)","Evidencias","Con firma"]],C=[["Código del equipo","Fecha","Usuario","Datos modificados"]],N=[["Código del equipo","Fecha del registro","Estado","Fecha realizada","Fecha siguiente","Observación"]];
+E.forEach(e=>{e.acts.slice().sort((a,b)=>a.f.localeCompare(b.f)).forEach(a=>A.push([e.id,a.t,a.c?"Anual certificada":"",dt2(a.f),a.d,a.p,a.cb||"",(a.ph||[]).length||a.ev||0,a.sig?"Sí":"No"]));(e.log||[]).forEach(l=>C.push([e.id,dt2(l.f),l.u,l.c.map(q=>(FL.find(x=>x[0]===q)||[q,q])[1]).join(", ")]));(e.anh||[]).forEach(h=>N.push([e.id,dt2(h.f),h.ua,dt2(h.uc),dt2(h.up),h.obs||""]))});
+blob=xBlob([["Equipos",xRows()],["Actividades",A],["Historial de cambios",C],["Inspección anual",N]]);n=s+".xlsx"}
+await dl(n,blob);closeM();toast("Archivo exportado: "+n)}catch(e){toast(e&&e.code==="declined"?"Exportación cancelada":"No se pudo exportar: "+((e&&(e.message||e.code))||"error"))}}
+const own=()=>{let s=0,f=0;CACHE.forEach(v=>{s+=v.length;f+=(v.match(/data:image\//g)||[]).length});return{s,f}};
+const lbK=()=>"cima_lb_"+CUR.id;
+function lbSet(){try{localStorage.setItem(lbK(),String(Date.now()))}catch(e){}}
+function lbGet(){try{return +localStorage.getItem(lbK())||0}catch(e){return 0}}
+function lbTxt(){const t=lbGet();if(!t)return "Todavía no has creado ninguna copia de esta empresa en este dispositivo.";const d=Math.floor((Date.now()-t)/864e5);return "Última copia creada en este dispositivo: "+new Date(t).toLocaleDateString("es-CO")+(d>0?" (hace "+d+" días)":" (hoy)")}
+function lbWarn(){const t=lbGet();if(E.length&&(!t||Date.now()-t>14*864e5))toast(t?"Hace más de 14 días que no creas una copia de seguridad":"Todavía no has creado una copia de seguridad de esta empresa");if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(r=>{if(r.quota&&r.usage/r.quota>.8)toast("Queda poco espacio en este dispositivo: crea una copia y libera espacio")})}
+initApp();
+</script>
+<script>
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
+</script>
+</body>
+</html>
